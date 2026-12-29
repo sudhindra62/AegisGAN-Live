@@ -2,8 +2,43 @@
 
 A production-style Network Intrusion Detection System (NIDS) that integrates Zeek for real-time network traffic capture, a Generative Adversarial Network (GAN) for synthetic data generation and dataset augmentation, and a CNN-LSTM-based deep learning model for intrusion detection. The system is powered by a FastAPI backend for real-time inference and streaming, and a React-based SOC dashboard that provides live visualization of network activity and security alerts.
 
+
+# AegisGAN Live
+
+Static ML notebooks trained on clean CSV datasets rarely survive live network traffic. **AegisGAN Live** closes that gap by pairing a **CNN-LSTM** intrusion detector with **live Zeek packet capture**, streaming alerts over WebSockets straight to a **React SOC dashboard**.
+
+It also tackles one of the hardest problems in intrusion detection — rare attack classes — using **GAN-based synthetic traffic generation** during training on the **UNSW-NB15** benchmark.
+
+## Why It's Built This Way
+- **Class imbalance hurts real detectors:** Standard classifiers miss low-frequency attack patterns because benign traffic dominates. Generating synthetic attack samples with a GAN gives the sequence model better coverage during training.
+- **Spatial + temporal signal:** The CNN layer captures per-flow feature patterns while the LSTM tracks sequential behavior across flows.
+- **Built for live viewing, not just offline CSVs:** Zeek streams live network logs into a FastAPI inference service, which pushes classified alerts to the frontend in real time via WebSockets.
+
+
 ## Architecture
-`Zeek (WSL) -> Bridge (Socket) -> Backend (ML Pipeline) -> React Dashboard (WebSocket)`
+
+Zeek Live Capture ──► Feature Extraction ──► FastAPI Inference (CNN-LSTM)
+                                                    │
+                                              WebSocket Stream
+                                                    ▼
+                                          React Alert Dashboard
+
+
+## Tech Stack
+- **Model & Augmentation:** Python, CNN-LSTM, GAN, UNSW-NB15 dataset
+- **Capture & Backend:** Zeek, FastAPI, WebSockets
+- **Frontend:** React
+
+## Running Locally
+1. Clone the repository and install Python dependencies from `requirements.txt`.
+2. Start the FastAPI inference backend using the app entrypoint in this repo.
+3. Install frontend packages inside the React directory and start the dev server.
+4. Connect Zeek live capture logs (or replay a sample flow file) to stream alerts into the dashboard.
+
+## What's Next / Known Limitations
+- Evaluating detection latency and false-positive drift on non-UNSW traffic profiles.
+- Packaging the Zeek + FastAPI + React services into a single Docker Compose setup for one-command testing.
+
 
 ## Setup Instructions
 
